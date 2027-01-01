@@ -1,34 +1,46 @@
 # @zeromodern/mcp-server-0mod
 
-[![npm](https://img.shields.io/npm/v/@zeromodern/mcp-server-0mod?style=flat-square)](https://www.npmjs.com/package/@zeromodern/mcp-server-0mod) [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?style=flat-square)](https://www.typescriptlang.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@zeromodern/mcp-server-0mod?style=flat-square)](https://www.npmjs.com/package/@zeromodern/mcp-server-0mod)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?style=flat-square)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io) server delivering **institutional CEX-DEX crypto arbitrage and real-time execution telemetry** alongside modular edge developer utilities for any AI agent. Per-call micropayments are settled autonomously on Base USDC via HTTP 402.
+**Zero-Trust Agent Firewall & Web Ingestion Gateway — no API keys.**
 
-## Wallet & Network Prerequisites
+Connect any MCP-compatible AI agent (Claude Desktop, Cursor, custom agents) to 7 SSRF-validated, prompt-injection-aware edge tools for web ingestion, PII scrubbing, OCR, domain risk scoring, and batch triage. Every call settles autonomously per request via **x402 micropayments** in USDC on Base (`eip155:8453`) — no accounts, no API keys, no monthly subscriptions.
 
-0mod gateway utilities use **x402 HTTP 402 micropayments** on Base EVM:
-- **Network:** Base Mainnet (`eip155:8453`)
-- **Asset:** USDC on Base
-- **Environment Variable:** `PAYER_PRIVATE_KEY=0x...` (or `EVM_PRIVATE_KEY` / `X402_PRIVATE_KEY`)
+---
 
-When `PAYER_PRIVATE_KEY` is present in the environment, tool calls transparently sign payment authorizations and execute with zero manual intervention.
+## Quickest Start: Native Streamable HTTP (Zero Install)
 
-## Requirements
+**Recommended.** Connect directly to the hosted Streamable HTTP MCP endpoint — nothing to install, always up to date:
 
-- Node.js >= 18
-- npm >= 9
+```
+https://api.0mod.com/mcp
+```
 
-## Install
+### Claude Desktop / Cursor Config
+
+Add a single entry to your MCP config (`claude_desktop_config.json` or `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "0mod": { "url": "https://api.0mod.com/mcp" }
+  }
+}
+```
+
+---
+
+## Local Stdio Server (`npx` / Node.js)
+
+If your client requires a local stdio transport or you want automatic client-side x402 signing from your own Base wallet:
 
 ```bash
 npm install @zeromodern/mcp-server-0mod
 ```
 
-## Setup & Configuration
-
-### Claude Desktop (`claude_desktop_config.json`)
-
-Add to your Claude Desktop configuration:
+### Claude Desktop / Cursor (stdio)
 
 ```json
 {
@@ -37,107 +49,85 @@ Add to your Claude Desktop configuration:
       "command": "npx",
       "args": ["-y", "@zeromodern/mcp-server-0mod"],
       "env": {
-        "PAYER_PRIVATE_KEY": "0x_your_private_key_here"
+        "PAYER_PRIVATE_KEY": "0x_your_base_wallet_private_key"
       }
     }
   }
 }
 ```
 
-### OpenCode / Cursor / CLI
-
-Run directly via `npx`:
+### Run directly
 
 ```bash
-PAYER_PRIVATE_KEY=0x_your_private_key_here npx -y @zeromodern/mcp-server-0mod
+PAYER_PRIVATE_KEY=0x_your_base_wallet_private_key npx -y @zeromodern/mcp-server-0mod
 ```
 
-## Practical Real-World Example: Claude / Cursor Institutional Feed Client
+**Wallet prerequisites for paid calls:**
+- **Network:** Base Mainnet (`eip155:8453`)
+- **Asset:** USDC on Base
+- **Env var:** `PAYER_PRIVATE_KEY` (also accepts `EVM_PRIVATE_KEY` or `X402_PRIVATE_KEY`)
+- **Runtime:** Node.js >= 18
 
-Connect Claude Desktop, Cursor, or autonomous AI agents directly to institutional-grade execution telemetry without signing a $1,000/month enterprise data contract. Per-call pricing is dynamically settled via HTTP 402 on Base (see [api.0mod.com](https://api.0mod.com) for live endpoint pricing).
+---
 
-See [`examples/institutional_feed_client.ts`](./examples/institutional_feed_client.ts) for a full runnable script connecting via stdio and querying cross-venue latency and dislocation metrics.
+## Live Tool Catalog & Pricing
 
+All 7 live x402-api v2 SKUs. For real-time discovery and schemas, query `https://api.0mod.com/api/v1/discovery`.
 
-## Available Tools
-
-> 💡 **Pricing**: Prices below are as listed on the gateway at release time. For live per-call pricing and endpoint status across all tools, visit [api.0mod.com](https://api.0mod.com) or fetch `https://api.0mod.com/api/v1/discovery`.
-
-### Institutional Crypto Telemetry & Execution Analytics
-| Tool Name | Description | Price / call | Input Schema Example |
+| MCP Tool | Endpoint | Price / Call | What It Does |
 | :--- | :--- | :--- | :--- |
-| `crypto_dislocations` | Cross-venue market dislocation & spread arbitrage events (Coinbase vs Aerodrome) | $0.045 | `{ "pair": "AERO/USD", "date": "2026-09-14" }` |
-| `crypto_execution_latency` | Benchmark cross-venue execution speed, venue latencies, and fill rates | $0.075 | `{ "date": "2026-09-14" }` |
-| `crypto_impact_simulation` | Pre-trade impact simulation against live L2 book (VWAP, slippage, fill ratio) | $0.075 | `{ "pair": "AERO/USD", "side": "buy", "size_usd": 5000 }` |
-| `crypto_spread_candles` | Cross-venue CEX-DEX 15m spread candles (OHLC raw & net bps) | $0.015 | `{ "pair": "AERO/USD", "date": "2026-09-14" }` |
-| `crypto_coverage` | Query active coverage, supported token pairs (13+ pairs), and date boundaries | free | `{ "pair": "AERO/USD" }` |
+| `stealth_dom` | `/api/v1/stealth-dom` | **$0.002** | Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars); SSRF-validated, ~70ms edge fetch |
+| `url_markdown` | `/api/v1/url-markdown` | **$0.002** | Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown |
+| `airgap_scrub` | `/api/v1/airgap-scrub` | **$0.005** | Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard; stateless, zero retention |
+| `safe_fetch` | `/api/v1/safe-fetch` | **$0.008** | SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring |
+| `image_ocr_shrink` | `/api/v1/image-ocr-shrink` | **$0.008** | Vision OCR-to-Markdown extraction for public image URLs, capturing text and tables at ~95% fewer tokens |
+| `domain_check` | `/api/v1/domain-check` | **$0.015** | Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring |
+| `clef_route` | `/api/v1/clef-route` | **$0.020** | Batch triage router powered by an inline decision engine; classifies 1–10 items (up to 16,000 tokens) in one request |
 
-### Modular Edge Utilities & Developer Tools
-| Tool Name | Description | Price / call | Input Schema Example |
-| :--- | :--- | :--- | :--- |
-| `dex_price_summary` | Real-time DEX token price, volume, liquidity across chains | $0.0015 | `{ "query": "USDC" }` |
-| `stealth_dom` | Headless edge web page fetch (HTML or clean Markdown) | $0.004 | `{ "url": "https://example.com" }` |
-| `airgap_scrub` | Redact SSN, credit cards, phones, emails via Workers AI | $0.004 | `{ "text": "Call me at 555-0199" }` |
-| `domain_check` | Query global RDAP registry for domain availability & nameservers | $0.008 | `{ "domain": "example.com" }` |
-| `image_ocr_shrink` | Vision OCR text and table extraction from images | $0.008 | `{ "imageUrl": "https://..." }` |
+---
 
-### Crypto Telemetry — Usage Example: `crypto_impact_simulation`
+## Runnable Examples
 
-#### `crypto_impact_simulation` — Pre-Trade Impact Simulation
+Runnable scripts live in [`examples/`](./examples):
 
-Pre-trade impact check against the **live L2 book**: expected fill price (VWAP), slippage (bps), fillable size, and fill-probability estimates for a hypothetical order. Read-only PAPER simulation — no order is placed and no custody is touched. Provide `size_usd` **or** `size_base`.
+| Script | Description |
+| :--- | :--- |
+| [`examples/quick-start.mjs`](./examples/quick-start.mjs) | Connect to the local stdio MCP server, run the handshake, and list all 7 live tools |
+| [`examples/safe-fetch.mjs`](./examples/safe-fetch.mjs) | Fetch and inspect an untrusted URL via `safe_fetch` (Markdown + prompt-injection scoring) |
+| [`examples/batch-triage.mjs`](./examples/batch-triage.mjs) | Batch-classify multiple items in one call using `clef_route` and the inline decision engine |
 
-**Request** (tool call):
+Build first, then run any example:
 
-```json
-{
-  "tool": "crypto_impact_simulation",
-  "arguments": {
-    "pair": "AERO/USD",
-    "side": "buy",
-    "size_usd": 5000
-  }
-}
+```bash
+npm run build
+node examples/quick-start.mjs
+PAYER_PRIVATE_KEY=0x... node examples/safe-fetch.mjs https://example.com
+PAYER_PRIVATE_KEY=0x... node examples/batch-triage.mjs
 ```
 
-**Response** (simulation fields):
+---
 
-```json
-{
-  "expected_fill_price": 1.2843,
-  "slippage_bps": 11.6,
-  "fillable_size_base": 3900.5,
-  "fillable_size_usd": 5009.4,
-  "fill_ratio": 0.98,
-  "full_fill_probability": 0.94,
-  "partial_fill_probability": 0.05,
-  "executable": true,
-  "levels_consumed": 4
-}
-```
+## Why Teams Run 0mod in Production
 
-## Ecosystem Packages
+Stop duct-taping scrapers, regex redactors, OCR APIs, and homegrown prompt-injection guards behind five separate SaaS keys.
 
-- 🤖 **MCP Server (Any AI Agent):** [`@zeromodern/mcp-server-0mod`](https://github.com/zeromodern/mcp-server-0mod)
-- 🟣 **ElizaOS Plugin:** [`@zeromodern/eliza-plugin-0mod`](https://github.com/zeromodern/eliza-plugin-0mod)
-- 🔵 **Coinbase AgentKit Provider:** [`@zeromodern/agentkit-provider-0mod`](https://github.com/zeromodern/agentkit-provider-0mod)
-- ⚡️ **Live Gateway Service:** [api.0mod.com](https://api.0mod.com)
+- **One zero-trust gateway** sitting between untrusted web content and your LLM
+- **No API keys or seats** — pay fractions of a cent per call over standard HTTP 402
+- **Edge-fast & stateless** — built for autonomous agents, RAG pipelines, and security-sensitive ingestion
 
-## Smithery
+Explore live pricing, OpenAPI/discovery schemas, and gateway docs at **[api.0mod.com](https://api.0mod.com)** — or learn more about the platform at **[0mod.com](https://0mod.com)**.
 
-This server is registered on [Smithery](https://smithery.ai) for one-click deployment.
+---
 
 ## Troubleshooting
 
-- **Server not connecting:** Verify your MCP client supports stdio transport. Check that `PAYER_PRIVATE_KEY` is passed in the `env` block.
-- **Authentication / Payment errors:** Ensure `PAYER_PRIVATE_KEY` is set with a valid Base EVM private key holding a USDC balance for x402 micropayments.
-- **Timeout errors:** Micropayment verification on Base adds network latency. Increase your MCP client's request timeout if needed.
+- **HTTP 402 returned:** Set `PAYER_PRIVATE_KEY` to a Base wallet funded with USDC so the client can sign x402 authorizations automatically.
+- **Tool not found after upgrading from v2.x:** v3.0.0 is a breaking release aligned with the 7 live x402-api v2 SKUs. Retired v2 tools were removed; see [CHANGELOG.md](./CHANGELOG.md).
+- **Prefer zero-install?** Switch your MCP config to the native Streamable HTTP endpoint at `https://api.0mod.com/mcp`.
 
 ## Release Process
 
-Releases are cut manually by the owner via a **GitHub Release** — publishing to
-npm is triggered by creating the Release, and the owner chooses the
-major/minor/patch bump. See [RELEASING.md](./RELEASING.md) for the full steps.
+See [RELEASING.md](./RELEASING.md) for release steps.
 
 ## License
 

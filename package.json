@@ -1,8 +1,8 @@
 {
   "name": "@zeromodern/mcp-server-0mod",
   "mcpName": "io.github.zeromodern/mcp-server-0mod",
-  "version": "2.0.2",
-  "description": "MCP server wrapping the 0mod API Gateway for any AI agent",
+  "version": "3.0.0",
+  "description": "Zero-Trust Agent Firewall & Web Ingestion Gateway MCP server for 0mod — no API keys, pay-per-call via x402 on Base USDC",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "bin": {
@@ -32,10 +32,16 @@
   "keywords": [
     "mcp",
     "mcp-server",
-    "smithery",
+    "ai-agents",
+    "agent-firewall",
+    "prompt-injection",
+    "web-ingestion",
+    "markdown",
+    "pii-redaction",
+    "ocr",
     "x402",
     "0mod",
-    "ai-tools"
+    "smithery"
   ],
   "author": "0mod <https://api.0mod.com>",
   "license": "MIT",
