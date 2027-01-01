@@ -57,7 +57,7 @@ const TOOLS = [
   {
     name: "stealth_dom",
     description:
-      "Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars). SSRF-validated, ~70ms edge fetch, no API key ($0.002 USDC).",
+      "Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars). SSRF-validated, ~70ms edge fetch, no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -85,7 +85,7 @@ const TOOLS = [
   {
     name: "url_markdown",
     description:
-      "Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown with title, word_count, char_count, and rendered flag ($0.002 USDC).",
+      "Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown with title, word_count, char_count, and rendered flag.",
     inputSchema: {
       type: "object",
       properties: {
@@ -112,7 +112,7 @@ const TOOLS = [
   {
     name: "airgap_scrub",
     description:
-      "Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard. Scrubs SSNs, cards, phones, addresses, emails, and ZIPs with zero retention ($0.005 USDC).",
+      "Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard. Scrubs SSNs, cards, phones, addresses, emails, and ZIPs with zero retention.",
     inputSchema: {
       type: "object",
       properties: {
@@ -135,7 +135,7 @@ const TOOLS = [
   {
     name: "safe_fetch",
     description:
-      "SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring before untrusted web content reaches an LLM ($0.008 USDC).",
+      "SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring before untrusted web content reaches an LLM.",
     inputSchema: {
       type: "object",
       properties: {
@@ -162,7 +162,7 @@ const TOOLS = [
   {
     name: "image_ocr_shrink",
     description:
-      "Vision OCR-to-Markdown extraction from public image URLs, capturing clean text and tables while cutting token usage by ~95% ($0.008 USDC).",
+      "Vision OCR-to-Markdown extraction from public image URLs, capturing clean text and tables while cutting token usage by ~95%.",
     inputSchema: {
       type: "object",
       properties: {
@@ -177,7 +177,7 @@ const TOOLS = [
   {
     name: "domain_check",
     description:
-      "Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring ($0.015 USDC).",
+      "Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring.",
     inputSchema: {
       type: "object",
       properties: {
@@ -192,7 +192,7 @@ const TOOLS = [
   {
     name: "clef_route",
     description:
-      "Batch triage router powered by an inline decision engine. Scores or classifies 1-10 items (up to 16,000 total input tokens) in one request using structured or shorthand questions ($0.020 USDC).",
+      "Batch triage router powered by an inline decision engine. Scores or classifies 1-10 items (up to 16,000 total input tokens) in one request using structured or shorthand questions.",
     inputSchema: {
       type: "object",
       properties: {

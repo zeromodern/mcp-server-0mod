@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Dependency-light smoke test for @zeromodern/mcp-server-0mod v3.0.0.
+ * Dependency-light smoke test for @zeromodern/mcp-server-0mod v3.0.1.
  *
  * Spawns `node build/index.js` exactly as npx/npm-shim does, drives a real
- * MCP handshake over STDIO, and asserts the exact 7-SKU live tool surface.
+ * MCP handshake over STDIO, asserts the exact 7-SKU live tool surface, and
+ * enforces zero hardcoded price literals across published files.
  */
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,9 +29,29 @@ const EXPECTED_TOOLS = [
 ];
 
 // Assert package.json and server.json versions stay in sync.
-assert.strictEqual(pkg.version, "3.0.0", `expected package.json version 3.0.0, got ${pkg.version}`);
+assert.strictEqual(pkg.version, "3.0.1", `expected package.json version 3.0.1, got ${pkg.version}`);
 assert.strictEqual(serverJson.version, pkg.version, `server.json version mismatch: ${serverJson.version}`);
 assert.strictEqual(serverJson.packages?.[0]?.version, pkg.version, "server.json package version mismatch");
+
+// Assert zero hardcoded price literals (e.g. $0.002, $0.015, 0.002 USDC) in source, docs, and metadata.
+const filesToCheck = [
+  "README.md",
+  "CHANGELOG.md",
+  "package.json",
+  "server.json",
+  ...readdirSync(join(root, "src")).map((f) => join("src", f)),
+  ...readdirSync(join(root, "examples")).map((f) => join("examples", f)),
+];
+const pricePattern = /\$\d+\.\d+|\b\d+\.\d+\s*USDC\b/gi;
+for (const rel of filesToCheck) {
+  const content = readFileSync(join(root, rel), "utf8");
+  const matches = content.match(pricePattern);
+  assert.strictEqual(
+    matches,
+    null,
+    `hardcoded price literal found in ${rel}: ${matches?.join(", ")}`
+  );
+}
 
 // Assert the bin entry is self-launching (shebang survives the tsc build).
 const head = readFileSync(entry, "utf8").split("\n", 1)[0];

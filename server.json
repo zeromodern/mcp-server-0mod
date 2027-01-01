@@ -7,7 +7,7 @@
     "url": "https://github.com/zeromodern/mcp-server-0mod",
     "source": "github"
   },
-  "version": "3.0.0",
+  "version": "3.0.1",
   "remotes": [
     {
       "type": "streamable-http",
@@ -18,7 +18,7 @@
     {
       "registryType": "npm",
       "identifier": "@zeromodern/mcp-server-0mod",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "transport": {
         "type": "stdio"
       },

@@ -70,19 +70,19 @@ PAYER_PRIVATE_KEY=0x_your_base_wallet_private_key npx -y @zeromodern/mcp-server-
 
 ---
 
-## Live Tool Catalog & Pricing
+## Live Tool Catalog & Dynamic Pricing
 
-All 7 live x402-api v2 SKUs. For real-time discovery and schemas, query `https://api.0mod.com/api/v1/discovery`.
+All 7 live x402-api v2 SKUs. Pricing is dynamic and **never hardcoded** in this package — read live per-call pricing and settlement requirements directly from the HTTP 402 `PAYMENT-REQUIRED` header or query [`https://api.0mod.com/api/v1/discovery`](https://api.0mod.com/api/v1/discovery) for real-time discovery, schemas, and pricing.
 
-| MCP Tool | Endpoint | Price / Call | What It Does |
+| MCP Tool | Endpoint | Pricing | What It Does |
 | :--- | :--- | :--- | :--- |
-| `stealth_dom` | `/api/v1/stealth-dom` | **$0.002** | Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars); SSRF-validated, ~70ms edge fetch |
-| `url_markdown` | `/api/v1/url-markdown` | **$0.002** | Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown |
-| `airgap_scrub` | `/api/v1/airgap-scrub` | **$0.005** | Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard; stateless, zero retention |
-| `safe_fetch` | `/api/v1/safe-fetch` | **$0.008** | SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring |
-| `image_ocr_shrink` | `/api/v1/image-ocr-shrink` | **$0.008** | Vision OCR-to-Markdown extraction for public image URLs, capturing text and tables at ~95% fewer tokens |
-| `domain_check` | `/api/v1/domain-check` | **$0.015** | Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring |
-| `clef_route` | `/api/v1/clef-route` | **$0.020** | Batch triage router powered by an inline decision engine; classifies 1–10 items (up to 16,000 tokens) in one request |
+| `stealth_dom` | `/api/v1/stealth-dom` | Dynamic (HTTP 402 / discovery) | Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars); SSRF-validated, ~70ms edge fetch |
+| `url_markdown` | `/api/v1/url-markdown` | Dynamic (HTTP 402 / discovery) | Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown |
+| `airgap_scrub` | `/api/v1/airgap-scrub` | Dynamic (HTTP 402 / discovery) | Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard; stateless, zero retention |
+| `safe_fetch` | `/api/v1/safe-fetch` | Dynamic (HTTP 402 / discovery) | SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring |
+| `image_ocr_shrink` | `/api/v1/image-ocr-shrink` | Dynamic (HTTP 402 / discovery) | Vision OCR-to-Markdown extraction for public image URLs, capturing text and tables at ~95% fewer tokens |
+| `domain_check` | `/api/v1/domain-check` | Dynamic (HTTP 402 / discovery) | Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring |
+| `clef_route` | `/api/v1/clef-route` | Dynamic (HTTP 402 / discovery) | Batch triage router powered by an inline decision engine; classifies 1–10 items (up to 16,000 tokens) in one request |
 
 ---
 
