@@ -21,7 +21,7 @@ async function main() {
   });
 
   const client = new Client(
-    { name: "0mod-quick-start", version: "3.0.0" },
+    { name: "0mod-quick-start", version: "3.0.1" },
     { capabilities: {} }
   );
 

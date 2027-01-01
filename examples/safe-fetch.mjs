@@ -23,7 +23,7 @@ async function main() {
   });
 
   const client = new Client(
-    { name: "0mod-safe-fetch-example", version: "3.0.0" },
+    { name: "0mod-safe-fetch-example", version: "3.0.1" },
     { capabilities: {} }
   );
 

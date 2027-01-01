@@ -1,7 +1,7 @@
 {
   "name": "@zeromodern/mcp-server-0mod",
   "mcpName": "io.github.zeromodern/mcp-server-0mod",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Zero-Trust Agent Firewall & Web Ingestion Gateway MCP server for 0mod — no API keys, pay-per-call via x402 on Base USDC",
   "main": "build/index.js",
   "types": "build/index.d.ts",
