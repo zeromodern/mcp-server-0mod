@@ -1,15 +1,9 @@
 #!/usr/bin/env node
 /**
- * Dependency-light smoke test for @zeromodern/mcp-server-0mod.
+ * Dependency-light smoke test for @zeromodern/mcp-server-0mod v3.0.0.
  *
- * Why spawn the built entry instead of importing it: the published package's
- * whole reason to exist is that `npx -y @zeromodern/mcp-server-0mod` launches a
- * stdio MCP server. Importing build/index.js in-process would auto-start the
- * stdio transport and hang the test runner, so instead we spawn `node
- * build/index.js` exactly as npx/npm-shim would, drive a real MCP handshake over
- * STDIO, and assert the tool surface. This simultaneously proves the `bin`
- * target is runnable (the blocker this milestone fixes) and that every exposed
- * tool is backed by a real gateway route (see the endpointMap in src/index.ts).
+ * Spawns `node build/index.js` exactly as npx/npm-shim does, drives a real
+ * MCP handshake over STDIO, and asserts the exact 7-SKU live tool surface.
  */
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -18,7 +12,25 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const entry = join(here, "..", "build", "index.js");
+const root = join(here, "..");
+const entry = join(root, "build", "index.js");
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const serverJson = JSON.parse(readFileSync(join(root, "server.json"), "utf8"));
+
+const EXPECTED_TOOLS = [
+  "airgap_scrub",
+  "clef_route",
+  "domain_check",
+  "image_ocr_shrink",
+  "safe_fetch",
+  "stealth_dom",
+  "url_markdown",
+];
+
+// Assert package.json and server.json versions stay in sync.
+assert.strictEqual(pkg.version, "3.0.0", `expected package.json version 3.0.0, got ${pkg.version}`);
+assert.strictEqual(serverJson.version, pkg.version, `server.json version mismatch: ${serverJson.version}`);
+assert.strictEqual(serverJson.packages?.[0]?.version, pkg.version, "server.json package version mismatch");
 
 // Assert the bin entry is self-launching (shebang survives the tsc build).
 const head = readFileSync(entry, "utf8").split("\n", 1)[0];
@@ -69,14 +81,18 @@ try {
     clientInfo: { name: "smoke", version: "1.0.0" },
   });
   assert.ok(init.result, "initialize returned no result");
+  assert.strictEqual(init.result.serverInfo?.version, pkg.version, "serverInfo.version mismatch");
   send({ jsonrpc: "2.0", method: "notifications/initialized" });
 
   const list = await request(2, "tools/list", {});
   const tools = list.result?.tools ?? [];
-  assert.strictEqual(tools.length, 10, `expected 10 tools, got ${tools.length}`);
-
   const names = tools.map((t) => t.name).sort();
-  console.log("smoke: mcp-server-0mod launched via build/index.js; tools =", tools.length);
+
+  assert.deepStrictEqual(names, EXPECTED_TOOLS, `unexpected tool list: ${names.join(", ")}`);
+  assert.ok(!names.some((n) => n.startsWith("crypto_")), "retired crypto_* tool still present");
+  assert.ok(!names.includes("dex_price_summary"), "retired dex_price_summary tool still present");
+
+  console.log("smoke: mcp-server-0mod v" + pkg.version + " launched via build/index.js; tools =", tools.length);
   console.log("smoke: tool names =", names.join(", "));
   console.log("SMOKE PASS: @zeromodern/mcp-server-0mod");
 } finally {

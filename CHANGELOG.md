@@ -6,58 +6,45 @@ file.
 - Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Versioning: [SemVer](https://semver.org/). `package.json` `version` is the
   single source of truth (see `RELEASING.md`).
-- Published to npm from a GitHub Release; the release tag MUST equal
-  `package.json` `version` (guarded in `.github/workflows/publish.yml`).
+
+## [3.0.0] - 2027-01-01
+
+### Breaking Changes
+- **Aligned strictly to the 7 live x402-api v2 SKUs**:
+  - `stealth_dom` (`/api/v1/stealth-dom`, $0.002)
+  - `url_markdown` (`/api/v1/url-markdown`, $0.002)
+  - `airgap_scrub` (`/api/v1/airgap-scrub`, $0.005)
+  - `safe_fetch` (`/api/v1/safe-fetch`, $0.008)
+  - `image_ocr_shrink` (`/api/v1/image-ocr-shrink`, $0.008)
+  - `domain_check` (`/api/v1/domain-check`, $0.015)
+  - `clef_route` (`/api/v1/clef-route`, $0.020)
+- **Removed all retired v2 tools and legacy examples** that are no longer part of the live gateway catalog.
+
+### Added
+- Documented native Streamable HTTP endpoint (`https://api.0mod.com/mcp`) as the primary zero-install MCP option in `README.md` and `server.json`.
+- Added runnable examples in `examples/`: `quick-start.mjs`, `safe-fetch.mjs`, and `batch-triage.mjs`.
+- Added `safe_fetch`, `url_markdown`, and `clef_route` tool definitions and input schemas matching live gateway discovery.
+
+### Changed
+- Updated `package.json` description/keywords and `server.json` metadata to reflect the Zero-Trust Agent Firewall & Web Ingestion Gateway positioning.
+- Refreshed `README.md` with live pricing table, 1-line Streamable HTTP MCP config, runnable examples, and links to `https://api.0mod.com` and `https://0mod.com`.
+
+## [2.0.2] - 2026-11-20
+
+### Added
+- Added `server.json` and `mcpName` for MCP Registry listing.
 
 ## [2.0.1] - 2026-10-03
 
 ### Fixed
-- **Added the missing `repository` field** (`git+https://github.com/zeromodern/mcp-server-0mod.git`),
-  plus `homepage` and `bugs`, to `package.json`. `npm publish --provenance`
-  (used by `.github/workflows/publish.yml`) requires `repository.url` to
-  resolve to the originating public repo; without it the publish fails with
-  **E422 Unprocessable Entity**. The `v2.0.0` release was tagged before this
-  metadata existed, so the fix ships as a **PATCH** (`v2.0.1`).
-
-### Version
-- **PATCH `2.0.0 → 2.0.1`** — metadata-only fix; no public API / tool-surface
-  change (SemVer Rule 2). `repository`/`homepage`/`bugs` follow the
-  `@zeromodern/eliza-plugin-0mod` convention.
+- Added `repository`, `homepage`, and `bugs` fields to `package.json` for npm provenance.
 
 ## [2.0.0] - 2026-09-29
 
-### Removed (BREAKING)
-- **Retired 9 MCP tools** so the server advertises exactly the frozen **10-SKU**
-  x402 catalogue. Agents that cached or hard-coded a removed tool name will no
-  longer find it — this is why the bump is **MAJOR**:
-  - `rag_shrink` (`/api/v1/rag-shrink`)
-  - `code_denoise` (`/api/v1/code-denoise`)
-  - `x_sentiment` (`/api/v1/x-sentiment`)
-  - `embed_text` (`/api/v1/embed-text`)
-  - `embed_multilingual` (`/api/v1/embed-multilingual`)
-  - `summarize_text` (`/api/v1/summarize`)
-  - `crypto_shadow_capacity` (`/api/v1/crypto/shadow-capacity`)
-  - `crypto_labeled_dislocations` (`/api/v1/crypto/labeled-dislocations`)
-  - `crypto_attributed_executions` (`/api/v1/crypto/attributed-executions`)
-- Corresponding `endpointMap` entries removed (10 entries remain).
-
 ### Changed
-- `README.md` tool table trimmed to the retained 10 tools (names unchanged).
-- `examples/institutional_feed_client.ts` updated to call a retained tool
-  (`crypto_dislocations`) instead of the dropped `crypto_shadow_capacity`.
+- Major release trimming the server to the v2.0 catalog.
 
-### Retained tools (frozen 10)
-`stealth_dom`, `airgap_scrub`, `domain_check`, `dex_price_summary`,
-`image_ocr_shrink`, `crypto_coverage`, `crypto_spread_candles`,
-`crypto_dislocations`, `crypto_execution_latency`, `crypto_impact_simulation`.
-
-### Version
-- **MAJOR `1.5.0 → 2.0.0`** — removing tools from a published MCP server is a
-  breaking public API change (SemVer Rule 2). Retained tool **names** are
-  unchanged.
-
-## [1.5.0]
-- Added 3 x402 crypto telemetry tools. (Superseded by 2.0.0.)
-
-[2.0.0]: https://github.com/zeromodern/mcp-server-0mod/releases/tag/v2.0.0
+[3.0.0]: https://github.com/zeromodern/mcp-server-0mod/releases/tag/v3.0.0
+[2.0.2]: https://github.com/zeromodern/mcp-server-0mod/releases/tag/v2.0.2
 [2.0.1]: https://github.com/zeromodern/mcp-server-0mod/releases/tag/v2.0.1
+[2.0.0]: https://github.com/zeromodern/mcp-server-0mod/releases/tag/v2.0.0

@@ -20,7 +20,10 @@ let cachedFetchClient: typeof fetch | null = null;
 
 function getFetchClient(): typeof fetch {
   if (cachedFetchClient) return cachedFetchClient;
-  const pkey = process.env.PAYER_PRIVATE_KEY || process.env.EVM_PRIVATE_KEY || process.env.X402_PRIVATE_KEY;
+  const pkey =
+    process.env.PAYER_PRIVATE_KEY ||
+    process.env.EVM_PRIVATE_KEY ||
+    process.env.X402_PRIVATE_KEY;
   if (!pkey) {
     cachedFetchClient = fetch;
     return fetch;
@@ -50,147 +53,192 @@ const server = new Server(
   }
 );
 
+const TOOLS = [
+  {
+    name: "stealth_dom",
+    description:
+      "Headless edge web scraper returning raw HTML or clean Markdown (up to 10,000 chars). SSRF-validated, ~70ms edge fetch, no API key ($0.002 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          description: "Target public URL to fetch (SSRF-validated)",
+        },
+        format: {
+          type: "string",
+          enum: ["markdown", "html"],
+          description: "Optional output format: markdown or html",
+        },
+        userAgent: {
+          type: "string",
+          description: "Optional custom User-Agent header",
+        },
+        timeout: {
+          type: "number",
+          description: "Optional request timeout in ms (default 5000)",
+        },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "url_markdown",
+    description:
+      "Hybrid edge fetch + headless JS rendering converting any public URL into clean LLM-ready Markdown with title, word_count, char_count, and rendered flag ($0.002 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          description: "Target public URL to convert to Markdown (SSRF-validated)",
+        },
+        render: {
+          type: "boolean",
+          description: "Force headless JS rendering (auto-triggered on empty SPA shells)",
+        },
+        userAgent: {
+          type: "string",
+          description: "Optional custom User-Agent header",
+        },
+        timeout: {
+          type: "number",
+          description: "Optional request timeout in ms (default 5000)",
+        },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "airgap_scrub",
+    description:
+      "Pre-LLM PII/PCI redaction plus single-pass security classifier prompt-injection guard. Scrubs SSNs, cards, phones, addresses, emails, and ZIPs with zero retention ($0.005 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: {
+          type: "string",
+          description: "Text payload to sanitize and guard",
+        },
+        strictMode: {
+          type: "boolean",
+          description: "Enable deep redaction for names and bios",
+        },
+        guardInjection: {
+          type: "boolean",
+          description: "Run single-pass prompt-injection scoring on scrubbed text (default true)",
+        },
+      },
+      required: ["text"],
+    },
+  },
+  {
+    name: "safe_fetch",
+    description:
+      "SSRF-validated edge Markdown extraction plus single-pass security classifier prompt-injection and content-trust scoring before untrusted web content reaches an LLM ($0.008 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          description: "Target public URL to fetch and score (SSRF-validated)",
+        },
+        render: {
+          type: "boolean",
+          description: "Force headless JS rendering",
+        },
+        userAgent: {
+          type: "string",
+          description: "Optional custom User-Agent header",
+        },
+        timeout: {
+          type: "number",
+          description: "Optional request timeout in ms (default 5000)",
+        },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "image_ocr_shrink",
+    description:
+      "Vision OCR-to-Markdown extraction from public image URLs, capturing clean text and tables while cutting token usage by ~95% ($0.008 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        imageUrl: {
+          type: "string",
+          description: "Public image URL to parse",
+        },
+      },
+      required: ["imageUrl"],
+    },
+  },
+  {
+    name: "domain_check",
+    description:
+      "Composite RDAP/WHOIS, DoH SPF/DMARC, TLS/redirect chain probe, and inline decision engine counterparty risk scoring ($0.015 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        domain: {
+          type: "string",
+          description: "Target domain name (e.g. example.com)",
+        },
+      },
+      required: ["domain"],
+    },
+  },
+  {
+    name: "clef_route",
+    description:
+      "Batch triage router powered by an inline decision engine. Scores or classifies 1-10 items (up to 16,000 total input tokens) in one request using structured or shorthand questions ($0.020 USDC).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: {
+          type: "array",
+          description: "Array of 1-10 items: [{ id, state }]",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", description: "Unique item identifier" },
+              state: { type: "string", description: "Text/content to evaluate" },
+            },
+            required: ["id", "state"],
+          },
+        },
+        questions: {
+          description:
+            "Structured question map or array of \"id|instructions[:criteria]\" shorthand strings",
+        },
+        model: {
+          type: "string",
+          description: "Optional model variant: \"clef\" (default) or \"clef-flash\"",
+        },
+      },
+      required: ["items", "questions"],
+    },
+  },
+];
+
+const ENDPOINT_MAP: Record<string, string> = {
+  stealth_dom: `${GATEWAY}/stealth-dom`,
+  url_markdown: `${GATEWAY}/url-markdown`,
+  airgap_scrub: `${GATEWAY}/airgap-scrub`,
+  safe_fetch: `${GATEWAY}/safe-fetch`,
+  image_ocr_shrink: `${GATEWAY}/image-ocr-shrink`,
+  domain_check: `${GATEWAY}/domain-check`,
+  clef_route: `${GATEWAY}/clef-route`,
+};
+
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: [
-      {
-        name: "stealth_dom",
-        description: "Fetch web pages from Cloudflare edge bypassing simple IP blocks",
-        inputSchema: {
-          type: "object",
-          properties: {
-            url: { type: "string", description: "Target URL to fetch" },
-          },
-          required: ["url"],
-        },
-      },
-      {
-        name: "airgap_scrub",
-        description: "Redact SSN, phone, email, and ZIP codes using Workers AI",
-        inputSchema: {
-          type: "object",
-          properties: {
-            text: { type: "string", description: "Text content containing sensitive PII" },
-          },
-          required: ["text"],
-        },
-      },
-      {
-        name: "domain_check",
-        description: "Query global RDAP registry from edge for domain availability and WHOIS status",
-        inputSchema: {
-          type: "object",
-          properties: {
-            domain: { type: "string", description: "Target domain name (e.g. example.com)" },
-          },
-          required: ["domain"],
-        },
-      },
-      {
-        name: "dex_price_summary",
-        description: "Fetch real-time DEX price, 24h volume, liquidity, and top pair stats across chains",
-        inputSchema: {
-          type: "object",
-          properties: {
-            query: { type: "string", description: "Token symbol or contract address" },
-          },
-          required: ["query"],
-        },
-      },
-      {
-        name: "image_ocr_shrink",
-        description: "Extract clean text and table markdown from images via Workers AI Vision Llama 3.2",
-        inputSchema: {
-          type: "object",
-          properties: {
-            imageUrl: { type: "string", description: "Public image URL to parse" },
-          },
-          required: ["imageUrl"],
-        },
-      },
-      {
-        name: "crypto_coverage",
-        description: "Check data coverage, supported pairs, and date boundaries for crypto telemetry",
-        inputSchema: {
-          type: "object",
-          properties: {
-            pair: { type: "string", description: "Optional token pair filter (e.g. AERO/USD)" },
-          },
-        },
-      },
-      {
-        name: "crypto_spread_candles",
-        description: "Fetch cross-venue CEX-DEX spread candles (OHLC) for a token pair",
-        inputSchema: {
-          type: "object",
-          properties: {
-            pair: { type: "string", description: "Token pair (e.g. AERO/USD)" },
-            date: { type: "string", description: "Date in YYYY-MM-DD format" },
-            time: { type: "string", description: "Time slice in HHMM format (default 0000)" },
-            interval: { type: "string", description: "Candle interval (default 15m)" },
-          },
-          required: ["pair"],
-        },
-      },
-      {
-        name: "crypto_dislocations",
-        description: "Fetch cross-venue market dislocation and spread arbitrage events for a token pair",
-        inputSchema: {
-          type: "object",
-          properties: {
-            pair: { type: "string", description: "Token pair (e.g. AERO/USD)" },
-            date: { type: "string", description: "Date in YYYY-MM-DD format" },
-            time: { type: "string", description: "Time slice in HHMM format (default 0000)" },
-          },
-          required: ["pair"],
-        },
-      },
-      {
-        name: "crypto_execution_latency",
-        description: "Benchmark cross-venue execution speed, venue latencies, and fill rates",
-        inputSchema: {
-          type: "object",
-          properties: {
-            date: { type: "string", description: "Date in YYYY-MM-DD format" },
-            time: { type: "string", description: "Time slice in HHMM format (default 0000)" },
-            venue: { type: "string", description: "Optional venue filter (coinbase | base_dex)" },
-          },
-        },
-      },
-      {
-        name: "crypto_impact_simulation",
-        description: "Pre-trade impact simulation against the live L2 book: expected fill price (VWAP), slippage (bps), fillable size, and fill-probability estimates. Read-only PAPER simulation — no order is placed.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            pair: { type: "string", description: "Token pair (e.g. AERO/USD or AERO-USD)" },
-            side: { type: "string", enum: ["buy", "sell"], description: "Order side: buy | sell" },
-            size_usd: { type: "number", description: "Order notional in USD (provide this OR size_base)" },
-            size_base: { type: "number", description: "Order size in base units (provide this OR size_usd)" },
-          },
-          required: ["pair", "side"],
-        },
-      },
-    ],
-  };
+  return { tools: TOOLS };
 });
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
-  const endpointMap: Record<string, string> = {
-    stealth_dom: `${GATEWAY}/stealth-dom`,
-    airgap_scrub: `${GATEWAY}/airgap-scrub`,
-    domain_check: `${GATEWAY}/domain-check`,
-    dex_price_summary: `${GATEWAY}/dex-price-summary`,
-    image_ocr_shrink: `${GATEWAY}/image-ocr-shrink`,
-    crypto_coverage: `${GATEWAY}/crypto/coverage`,
-    crypto_spread_candles: `${GATEWAY}/crypto/spread-candles`,
-    crypto_dislocations: `${GATEWAY}/crypto/dislocations`,
-    crypto_execution_latency: `${GATEWAY}/crypto/execution-latency`,
-    crypto_impact_simulation: `${GATEWAY}/crypto/impact-simulation`,
-  };
-
-  const targetUrl = endpointMap[name];
+  const targetUrl = ENDPOINT_MAP[name];
   if (!targetUrl) {
     throw new Error(`Unknown tool: ${name}`);
   }
@@ -204,8 +252,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     });
 
     if (response.status === 402) {
-      let paymentInfo: any = {};
-      const paymentHeader = response.headers.get("payment-required") || response.headers.get("x-payment-response");
+      let paymentInfo: unknown = {};
+      const paymentHeader =
+        response.headers.get("payment-required") ||
+        response.headers.get("x-payment-response");
       try {
         paymentInfo = await response.json();
       } catch {
@@ -219,7 +269,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               {
                 error: true,
                 status: 402,
-                message: "HTTP 402 Payment Required — x402 payment verification required",
+                message:
+                  "HTTP 402 Payment Required — x402 payment verification required",
                 paymentHeader,
                 paymentRequirements: paymentInfo,
               },
@@ -261,7 +312,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         },
       ],
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
     return {
       content: [
         {
@@ -270,7 +322,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               error: true,
               message: "Network request to gateway failed",
-              details: error?.message || String(error),
+              details: message,
             },
             null,
             2
